@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kado Spesial Untukmu 🎁</title>
+    <style>
+        :root {
+            --bg-color: #ffeef2;
+            --text-color: #4a4a4a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        #mainCanvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .hidden { display: none !important; opacity: 0; transform: scale(0); }
+
+        /* ==================== 1. KOTAK KADO ==================== */
+        .gift-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+        .gift-container:hover { transform: scale(1.05) rotate(3deg); }
+        
+        .gift-box {
+            position: absolute; bottom: 0; width: 100%; height: 140px;
+            background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 15px 30px rgba(198, 24, 74, 0.3);
+        }
+        .gift-lid {
+            position: absolute; top: 30px; left: -10px; width: 200px; height: 35px;
+            background: linear-gradient(135deg, #ff758f 0%, #ff4d6d 100%);
+            border-radius: 6px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+            z-index: 11;
+        }
+        .ribbon-v {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            width: 28px; height: 100%; background: linear-gradient(to right, #fff, #ffccd5, #ffb3c1);
+        }
+        .ribbon-h {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 100%; height: 24px; background: linear-gradient(to bottom, #fff, #ffccd5, #ffb3c1);
+        }
+
+        /* ==================== 2. SURAT & AMPLOP INTERAKTIF ==================== */
+        .envelope-wrapper {
+            position: relative;
+            width: 400px;
+            height: 300px;
+            background: linear-gradient(135deg, #ff5c8a, #ff4d6d);
+            border-radius: 12px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            transform: scale(0) rotate(-10deg);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .envelope-wrapper.show {
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Penutup Belakang (Segitiga Atas Terbuka) */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -120px; left: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 120px solid #ff758f;
+            z-index: 18; /* Di belakang kertas */
+        }
+
+        /* Lipatan Samping & Bawah Amplop */
+        .envelope-front-flaps {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: #ff3366;
+            clip-path: polygon(0 0, 200px 150px, 400px 0, 400px 300px, 0 300px);
+            border-radius: 0 0 12px 12px;
+            z-index: 19; /* Di belakang kertas agar tidak memotong teks */
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Kertas Surat Berada Paling Depan */
+        .letter {
+            position: absolute;
+            width: 350px;
+            background: #ffffff;
+            padding: 30px 25px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            text-align: center;
+            z-index: 25; /* Paling atas, anti-kepotong */
+            transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1) 0.5s;
+            transform: translateY(0) scale(0.9);
+            
+            /* Bingkai Emas Tipis Mewah */
+            border: 2px solid #dfb76c;
+            outline: 1px solid #dfb76c;
+            outline-offset: -6px;
+        }
+
+        /* Animasi kertas naik ke atas amplop */
+        .envelope-wrapper.show .letter {
+            transform: translateY(-40px) scale(1);
+        }
+
+        .letter h1 { 
+            color: #ff3366; 
+            margin-bottom: 8px; 
+            font-family: 'Georgia', serif; 
+            font-size: 1.6rem;
+        }
+        
+        /* Ornamen Bulatan Pink & Tangkai (Sesuai Desain Kamu) */
+        .letter-decor {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .decor-stem {
+            width: 4px; height: 35px;
+            background-color: #52b788;
+            border-radius: 2px;
+            position: relative;
+        }
+        .decor-stem::before {
+            content: '💖';
+            position: absolute;
+            top: 10px; left: -8px;
+            font-size: 0.9rem;
+        }
+        .decor-bud {
+            position: absolute;
+            top: -8px;
+            width: 22px; height: 22px;
+            background-color: #ff6b8b;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .letter p { 
+            color: var(--text-color); 
+            font-size: 0.95rem; 
+            line-height: 1.6; 
+            font-style: italic; 
+            margin-bottom: 0px;
+        }
+
+        /* Teks Petunjuk Klik di Bawah Amplop */
+        .close-instruction {
+            position: absolute;
+            bottom: -50px;
+            left: 0; width: 100%;
+            text-align: center;
+            color: #ff3366;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.6);
+        }
+        .close-instruction:hover {
+            transform: scale(1.05);
+        }
+
+        /* ==================== 3. KUE ULANG TAHUN ==================== */
+        .cake-container {
+            position: relative;
+            width: 260px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+            z-index: 30;
+            transition: transform 0.3s ease;
+        }
+        .cake-container:hover { transform: scale(1.03); }
+
+        .cake-structure {
+            position: relative;
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .layer-b {
+            width: 200px; height: 75px;
+            background: linear-gradient(to right, #e9d5ff, #f3e8ff 50%, #d8b4fe);
+            border-radius: 12px 12px 4px 4px;
+            position: relative; z-index: 2;
+            box-shadow: inset 0 -8px 0 rgba(0,0,0,0.04), 0 10px 20px rgba(0,0,0,0.06);
+        }
+        .layer-t {
+            width: 140px; height: 60px;
+            background: linear-gradient(to right, #fbcfe8, #fce7f3 50%, #f9a8d4);
+            border-radius: 10px 10px 4px 4px;
+            position: relative; z-index: 3;
+            margin-bottom: -5px;
+            box-shadow: inset 0 -6px 0 rgba(0,0,0,0.04);
+        }
+
+        .drip-cream {
+            position: absolute; top: 0; width: 100%; height: 22px;
+            background: #ffffff; border-radius: 10px 10px 0 0;
+        }
+        .drip-cream::after {
+            content: ''; position: absolute; width: 100%; height: 8px;
+            background: radial-gradient(circle at 50% 0, #ffffff 60%, transparent 66%);
+            background-size: 14px 14px; top: 20px;
+        }
+
+        .berries {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 16px; z-index: 4;
+        }
+        .berry {
+            width: 18px; height: 22px;
+            background: radial-gradient(circle at 35% 35%, #ff6b6b, #e63946 70%, #9b2226);
+            border-radius: 50% 50% 35% 35%;
+        }
+
+        .candle-box {
+            position: absolute; top: -42px; left: 50%; transform: translateX(-50%);
+            z-index: 5; display: flex; flex-direction: column; align-items: center;
+        }
+        .stick {
+            width: 10px; height: 45px;
+            background: linear-gradient(to right, #38bdf8, #bae6fd 50%, #0284c7);
+            border-radius: 3px 3px 0 0;
+        }
+        .candle-flame {
+            width: 14px; height: 22px;
+            background: radial-gradient(circle at bottom, #ffea00, #ff9100 50%, #ff0055);
+            border-radius: 50% 50% 20% 20%;
+            margin-bottom: -3px;
+            animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 20px #ffea00, 0 0 40px #ff9100;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); }
+            100% { transform: scale(1.15) rotate(1deg); }
+        }
+
+        .plate-base {
+            width: 240px; height: 14px;
+            background: linear-gradient(to bottom, #f1f5f9, #cbd5e1);
+            border-radius: 50%;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .cake-container.blown .candle-flame { display: none; }
+        .cake-container.blown .layer-b, 
+        .cake-container.blown .layer-t { filter: brightness(0.8); }
+
+        .instruction {
+            position: absolute; bottom: -45px; left: 50%; transform: translateX(-50%);
+            width: 280px; text-align: center; color: #c9184a; font-weight: bold;
+            font-size: 0.95rem; animation: bounce 1.5s infinite;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
+        }
+        @keyframes bounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="mainCanvas"></canvas>
+
+    <div class="gift-container" id="giftContainer">
+        <div class="gift-lid"><div class="ribbon-h"></div></div>
+        <div class="gift-box"><div class="ribbon-v"></div></div>
+        <div class="instruction">Klik kadonya untuk membuka! 🎁</div>
+    </div>
+
+    <div class="envelope-wrapper hidden" id="birthdayLetter">
+        <div class="letter">
+            <div class="letter-decor">
+                <div class="decor-stem"></div>
+                <div class="decor-bud"></div>
+            </div>
+            <h1>Selamat Ulang Tahun Dewiiii🥳🥳🥳🥳</h1>
+            <p>Maaf yaa dewi aku hari ini lambat ngucapinnya hehe,selamat dewi hari ini hari spesial dewi dimana umur dewi sudah bertambah lagi, semoga rezekinya dewi dipermudahkan yaa. masalah yang berlalu biarlah berlalu, sekarang dewi harus lebih baik lagi kedepannya yaa. jangan pernah ngerasa sendirian jika ada masalah langsung cerita aja, ga bagus dipendam sendiri😁😁 ✨</p>
+        </div>
+        
+        <div class="envelope-front-flaps"></div>
+        
+        <div class="close-instruction" id="closeLetterBtn">Klik lagi untuk menutup ❤️</div>
+    </div>
+
+    <div class="cake-container hidden" id="cakeContainer">
+        <div class="cake-structure">
+            <div class="candle-box">
+                <div class="candle-flame" id="flame"></div>
+                <div class="stick"></div>
+            </div>
+            <div class="layer-t">
+                <div class="drip-cream"></div>
+                <div class="berries">
+                    <div class="berry"></div>
+                    <div class="berry"></div>
+                </div>
+            </div>
+            <div class="layer-b">
+                <div class="drip-cream"></div>
+            </div>
+        </div>
+        <div class="plate-base"></div>
+        <div class="instruction">tiup lilinnya! ayoo diklik aja 🎂</div>
+    </div>
+
+    <script>
+        const giftContainer = document.getElementById('giftContainer');
+        const birthdayLetter = document.getElementById('birthdayLetter');
+        const closeLetterBtn = document.getElementById('closeLetterBtn');
+        const cakeContainer = document.getElementById('cakeContainer');
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        let mode = 'flower'; 
+        let candleLit = true;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x; this.y = y; this.type = type;
+                this.radius = Math.random() * 4 + 2;
+                const angle = Math.random() * Math.PI * 2;
+                
+                if (type === 'flower') {
+                    const speed = Math.random() * 7 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.colors = ['#ff4d6d', '#ff758f', '#ffccd5', '#ff85a1', '#ff0a54'];
+                    this.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+                    this.alpha = 1;
+                    this.rotation = Math.random() * 360;
+                    this.rotSpeed = Math.random() * 4 - 2;
+                } else {
+                    const speed = Math.random() * 6 + 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    const colors = ['#ff0054', '#9e0059', '#ff5400', '#ffbd00', '#70e000', '#00b4d8'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.alpha = 1;
+                    this.gravity = 0.07;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.translate(this.x, this.y);
+                
+                if (this.type === 'flower') {
+                    ctx.rotate(this.rotation * Math.PI / 180);
+                    ctx.beginPath();
+                    ctx.fillStyle = this.color;
+                    ctx.ellipse(0, 0, this.radius * 2, this.radius, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.type === 'flower') {
+                    this.vx *= 0.98; this.vy *= 0.98;
+                    this.rotation += this.rotSpeed;
+                    this.alpha -= 0.01; 
+                } else {
+                    this.vx *= 0.98; this.vy *= 0.98;
+                    this.vy += this.gravity;
+                    this.alpha -= 0.015;
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                if (p.alpha <= 0) {
+                    particles.splice(index, 1);
+                } else {
+                    p.update();
+                    p.draw();
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        // Buka Kado
+        giftContainer.addEventListener('click', () => {
+            giftContainer.style.transform = 'scale(0)';
+            giftContainer.style.transition = 'all 0.4s ease';
+            
+            setTimeout(() => {
+                giftContainer.classList.add('hidden');
+                mode = 'flower';
+                animate();
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                for (let i = 0; i < 160; i++) {
+                    particles.push(new Particle(centerX, centerY, 'flower'));
+                }
+
+                setTimeout(() => {
+                    birthdayLetter.classList.remove('hidden');
+                    setTimeout(() => { birthdayLetter.classList.add('show'); }, 50);
+                }, 1400);
+            }, 400);
+        });
+
+        // Tutup Surat -> Pindah ke Kue
+        closeLetterBtn.addEventListener('click', () => {
+            birthdayLetter.classList.remove('show');
+            setTimeout(() => {
+                birthdayLetter.classList.add('hidden');
+                cakeContainer.classList.remove('hidden');
+                particles = []; 
+            }, 600);
+        });
+
+        // Efek Lilin Kue
+        function spawnFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.5);
+            for (let i = 0; i < 45; i++) {
+                particles.push(new Particle(x, y, 'firework'));
+            }
+        }
+
+        cakeContainer.addEventListener('click', () => {
+            if (candleLit) {
+                candleLit = false;
+                cakeContainer.classList.add('blown'); 
+                cakeContainer.querySelector('.instruction').textContent = "Yaaay! Selamat Ulang tahun ke 26 Dewii🥳🥳🥳! 🎆";
+                
+                mode = 'firework';
+                setInterval(spawnFirework, 450);
+            }
+        });
+    </script>
+</body>
+</html>
